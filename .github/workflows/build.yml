@@ -1,0 +1,30 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1" # weekly (Mondays), to pick up base image updates
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  FEDORA_VERSION: "45" # keep in sync with Containerfile
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and push
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          podman login ghcr.io -u "${{ github.actor }}" -p "${{ secrets.GITHUB_TOKEN }}"
+          podman build --pull=always --build-arg FEDORA_VERSION="$FEDORA_VERSION" \
+            -t "$IMAGE:$FEDORA_VERSION" -t "$IMAGE:latest" .
+          podman push "$IMAGE:$FEDORA_VERSION"
+          podman push "$IMAGE:latest"
