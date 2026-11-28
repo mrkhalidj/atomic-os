@@ -4,6 +4,10 @@ FROM quay.io/fedora/fedora-silverblue:${FEDORA_VERSION}
 
 COPY default.preinstall /usr/share/flatpak/preinstall.d/default.preinstall
 
-RUN echo "AutomaticUpdatePolicy=stage" >> /etc/rpm-ostreed.conf
+# Check if automatic staging is present in config file or insert it
+RUN grep '^AutomaticUpdatePolicy=stage' /etc/rpm-ostreed.conf || \
+    echo "AutomaticUpdatePolicy=stage" >> /etc/rpm-ostreed.conf
 
 RUN systemctl enable rpm-ostreed-automatic.timer
+
+RUN flatpak preinstall
