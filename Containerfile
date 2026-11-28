@@ -13,3 +13,5 @@ RUN grep '^AutomaticUpdatePolicy=stage' /etc/rpm-ostreed.conf || \
 RUN systemctl enable rpm-ostreed-automatic.timer
 
 RUN flatpak preinstall
+
+RUN flatpak install org.videolan.vlc
