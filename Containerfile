@@ -2,16 +2,15 @@
 ARG FEDORA_VERSION=45
 FROM quay.io/fedora/fedora-silverblue:${FEDORA_VERSION}
 
-COPY default.preinstall /usr/share/flatpak/preinstall.d/default.preinstall
-
-COPY apps.preinstall /etc/flatpak/preinstall.d/
+COPY apps.preinstall /usr/share/flatpak/preinstall.d/
 
 # Check if automatic staging is present in config file or insert it
 RUN grep '^AutomaticUpdatePolicy=stage' /etc/rpm-ostreed.conf || \
     echo "AutomaticUpdatePolicy=stage" >> /etc/rpm-ostreed.conf
 
+# Enable automatic image updater
 RUN systemctl enable rpm-ostreed-automatic.timer
 
-RUN flatpak preinstall
-
-RUN flatpak install org.videolan.vlc
+# Add then enable flatpak preinstall service
+COPY flatpak-preinstall.service /usr/lib/systemd/system/
+RUN systemctl enable flatpak-preinstall.service

@@ -1,2 +1,8 @@
 [Flatpak Preinstall org.remmina.Remmina]
 Branch=stable
+
+[Flatpak Preinstall com.google.Chrome]
+Branch=stable
+
+[Flatpak Preinstall org.gnome.Podcasts]
+Branch=stable
